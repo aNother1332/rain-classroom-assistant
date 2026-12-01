@@ -1,0 +1,37 @@
+<import src="../../templates/checkin-feedback.wxml"/>
+<view class="app-shell ui-flat {{isForeground?'foreground':'background'}} theme-{{theme}} {{reducedMotion?'reduce-motion':''}}">
+<template wx:if="{{checkinFeedback}}" is="checkin-feedback"/>
+
+<view class="page detail-page platform-page">
+  <view class="page-header row"><view class="title">{{title}}</view><text class="pill {{bound && !needsLogin?'state-success':''}}">{{bound?(needsLogin?'登录已失效':'已绑定'):'未绑定'}}</text></view>
+  <view class="platform-verification">可行性待验证</view>
+  <view class="error" wx:if="{{error}}">{{error}}</view><view class="success-note" wx:if="{{message}}">{{message}}</view>
+  <view class="tabs segmented"><view class="segment-track segment-3" aria-hidden="true"><view class="segment-thumb" style="transform:translateX({{(tab==='account'?2:tab==='courses'?1:0)*100}}%)"><view class="segment-surface"/></view></view><text class="tab {{tab==='signs'?'active':''}}" data-tab="signs" bindtap="changeTab">签到</text><text class="tab {{tab==='courses'?'active':''}}" data-tab="courses" bindtap="changeTab">课程</text><text class="tab {{tab==='account'?'active':''}}" data-tab="account" bindtap="changeTab">账号</text></view>
+  <view class="loading-line" wx:if="{{loading || busy}}"><view/></view>
+  <block wx:if="{{tab==='signs'}}"><view class="warning" wx:if="{{activityError}}">{{activityError}}</view>
+    <view class="card" wx:if="{{bound}}"><view class="row"><text>{{identity.name}}</text><text class="pill">{{activities.length}} 项签到</text></view>
+      <picker wx:if="{{courses.length}}" range="{{courseChoices}}" range-key="title" value="{{courseIndex}}" bindchange="chooseCourse"><view class="row course-picker"><text>{{courseChoices[courseIndex].title}}</text><text class="chevron">⌄</text></view></picker>
+      <view class="row auto-row"><text>前台自动普通签到</text><switch color="{{accentColor}}" checked="{{autoNormal}}" disabled="{{needsLogin}}" bindchange="changeAuto"/></view>
+    </view>
+    <view class="card qr-sign-panel" wx:if="{{signWatch}}"><view class="row"><text class="section-title">{{signWatch.title}}</text><text class="pressable link" bindtap="stopSignWatch">关闭</text></view><view class="qr-sign-state state-{{signWatch.state}}">{{signWatch.label}}</view><view class="warning" wx:if="{{signWatchError}}">{{signWatchError}}</view><button wx:if="{{signWatch.state!=='success' && signWatch.state!=='expired'}}" class="button" bindtap="copySignWatch" loading="{{signWatchBusy}}" disabled="{{!signWatch.canCopy || signWatchBusy}}" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">复制官方签到链接</button><view class="reading-note" wx:if="{{signWatch.state!=='success' && signWatch.state!=='expired'}}">在微信中打开链接，完成官方确认</view></view>
+    <view class="card activity-card" wx:for="{{activities}}" wx:key="id"><view class="row"><text class="tag">{{item.kindLabel}}</text><text class="pill state-{{item.state}}">{{item.stateLabel || '进行中'}}</text></view><view class="content-title activity-title">{{item.title}}</view><view wx:if="{{item.result}}" class="muted">{{item.result}}</view>
+      <view class="official-note" wx:if="{{item.requiresOfficial}}">需官方客户端验证</view>
+      <button wx:else class="button state-{{item.state}}" data-id="{{item.id}}" bindtap="sign" loading="{{signingId===item.id}}" disabled="{{signWatchBusy || !!signingId || item.state==='success' || item.state==='unknown' || item.state==='sending'}}" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">{{item.state==='success'?'已签到':item.state==='unknown'?'结果待确认':item.kind==='qr'?'获取签到链接':item.kind==='location'?'定位签到':'签到'}}</button>
+    </view>
+    <view class="card empty" wx:if="{{!activities.length && !loading}}">{{bound?(activityError?'活动暂不可用':'暂无进行中的签到'):'未绑定账号'}}</view><view class="updated muted" wx:if="{{updatedLabel}}">{{updatedLabel}}</view>
+    <view class="card" wx:if="{{bound}}"><view class="pressable row" bindtap="toggleHistory" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24"><text class="section-title">签到记录</text><text class="chevron {{showHistory?'expanded':''}}">›</text></view><view class="accordion-content {{showHistory?'expanded':''}}"><view class="accordion-inner"><view wx:for="{{history}}" wx:key="activityId" class="history-row"><view class="row"><text>{{item.title}}</text><text class="tag state-{{item.state}}">{{item.stateLabel}}</text></view><view class="muted">{{item.timeLabel}}</view></view><view class="empty" wx:if="{{!history.length}}">暂无记录</view></view></view></view>
+  </block>
+  <block wx:if="{{tab==='courses'}}">
+    <view class="row catalog-heading" wx:if="{{courses.length}}"><text class="section-title">课程</text><text class="pill">{{courses.length}}</text></view>
+    <view class="pressable card course-card" wx:for="{{courses}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseCourseCard" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24"><view class="row"><view class="course-copy"><view class="section-title">{{item.title}}</view><view class="course-meta" wx:if="{{item.code || item.periodLabel || item.teacher}}"><text wx:if="{{item.code}}">{{item.code}}</text><text wx:if="{{item.periodLabel}}">{{item.periodLabel}}</text><text wx:if="{{item.teacher}}">{{item.teacher}}</text></view></view><text class="chevron">›</text></view></view>
+    <view class="card empty" wx:if="{{!courses.length && !loading}}">{{!bound?'未绑定账号':needsLogin?'请更新登录':error?'课程暂不可用':coursesObservedOnly?'课程尚未同步':'暂无课程'}}</view>
+    <view class="updated muted" wx:if="{{coursesUpdatedLabel}}">{{coursesUpdatedLabel}}</view>
+  </block>
+  <block wx:if="{{tab==='account'}}">
+    <view class="card" wx:if="{{bound}}"><view class="row"><text class="section-title">{{identity.name}}</text><text class="pill {{!needsLogin?'state-success':''}}">{{needsLogin?'需重新绑定':'已连接'}}</text></view><button class="button secondary" bindtap="editBinding" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">更换登录</button><button class="button danger" bindtap="remove" disabled="{{busy}}" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">解除绑定</button></view>
+    <view class="card" wx:if="{{!bound || needsLogin || bindingForm}}">
+      <text class="label">微助教官方页面链接</text><input class="field" placeholder-class="field-placeholder" type="text" confirm-type="done" cursor-spacing="24" value="{{officialLink}}" maxlength="2048" data-field="officialLink" bindinput="field" bindconfirm="bindPlatform" placeholder="粘贴微助教学生页面链接"/><view class="reading-note">微助教服务号 → 学生页面 → 复制链接</view>
+      <button class="button" bindtap="bindPlatform" loading="{{busy}}" disabled="{{busy}}">{{officialLink?'绑定':'粘贴并绑定'}}</button>
+    </view>
+  </block>
+</view></view>

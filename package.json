@@ -1,0 +1,27 @@
+{
+  "name": "rain-classroom-mini",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check.js",
+    "check:wechat": "node scripts/check-wechat.js"
+  },
+  "dependencies": {
+    "@cloudbase/wx-cloud-client-sdk": "^1.8.11",
+    "cheerio": "^1.2.0",
+    "faye": "^1.4.1",
+    "qrcode": "^1.5.4",
+    "tough-cookie": "^6.1.0",
+    "ws": "^8.22.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.13",
+    "prettier": "^3.9.10"
+  }
+}

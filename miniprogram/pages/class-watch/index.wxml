@@ -1,0 +1,102 @@
+<wxs src="./week-gesture.wxs" module="gesture"/>
+<template name="week-grid">
+  <view class="watch-grid {{gridClass}}">
+        <view class="watch-row watch-head">
+          <view class="watch-hour">节次</view>
+          <view wx:for="{{days}}" wx:key="date" class="watch-column {{item.date===today?'watch-today':''}}"><text>{{item.label}}</text><text>{{item.shortDate}}</text></view>
+        </view>
+        <view class="watch-row" wx:for="{{rows}}" wx:key="block" wx:for-item="row">
+          <view class="watch-hour"><text>{{row.start}}</text><text>{{row.end}}</text></view>
+          <view wx:for="{{row.cells}}" wx:key="day" wx:for-item="cell" class="watch-column watch-cell mode-{{cell.mode}} {{cell.editable?'':'watch-disabled'}}"
+            data-day="{{cell.day}}" data-block="{{row.block}}" bindtap="{{gesture.open}}" role="button">
+            <text class="watch-cell-courses">{{cell.title}}</text>
+          </view>
+        </view>
+      </view>
+</template>
+<view class="app-shell ui-flat theme-{{theme}} {{reducedMotion?'reduce-motion':''}}">
+  <view class="page detail-page watch-page">
+    <view class="page-header watch-header">
+      <view class="title">课堂提醒</view>
+      <view class="loading-line watch-progress" wx:if="{{loading || refreshing}}"><view/></view>
+    </view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <view wx:if="{{message}}" class="success-note">{{message}}</view>
+    <view wx:if="{{ready && (!configured || !hasSchedule || editing)}}" class="card glass-group watch-setup">
+      <view class="section-title group-title">配置课堂提醒</view>
+      <view wx:if="{{!hasSchoolLogin}}" class="row group-row pressable" bindtap="linkSchool" role="button">
+        <text>绑定学校账号</text><text class="chevron">›</text>
+      </view>
+      <view wx:elif="{{!hasSchedule}}" class="group-row watch-sync">
+        <text>{{refreshing?'正在同步学校课表':(warning || '尚未读取学校课表')}}</text>
+        <button wx:if="{{!refreshing}}" class="button secondary" bindtap="refreshSchedule">同步课表</button>
+        <button wx:if="{{warning && !refreshing}}" class="button secondary" bindtap="linkSchool">检查学校登录</button>
+      </view>
+      <picker wx:if="{{accounts.length}}" range="{{accounts}}" range-key="label" value="{{accountIndex}}" bindchange="chooseAccount" disabled="{{notifying || unbinding}}">
+        <view class="row group-row"><text>检测账号</text><text class="muted">{{accounts[accountIndex].label}} ›</text></view>
+      </picker>
+      <view wx:else class="row group-row pressable" bindtap="bindingRain" role="button"><text>绑定雨课堂账号</text><text class="chevron">›</text></view>
+      <block wx:if="{{hasSchedule && accounts.length}}">
+        <view wx:if="{{!templateId}}" class="muted watch-help">微信订阅通知暂不可用</view>
+        <block wx:elif="{{!tested || accountId !== accounts[accountIndex].id}}">
+          <button class="button primary" data-test="{{true}}" bindtap="requestWechat" disabled="{{notifying || unbinding}}">允许通知并发送测试</button>
+        </block>
+        <block wx:else>
+          <view class="muted watch-help" wx:if="{{!configured}}">测试用掉一次授权。再允许一次，以接收开课提醒。</view>
+          <button wx:if="{{!configured}}" class="button primary" bindtap="requestWechat" disabled="{{notifying || unbinding}}">允许开课提醒</button>
+        </block>
+      </block>
+      <button wx:if="{{editing && accountId}}" class="button danger" bindtap="unbindAccount" disabled="{{notifying || unbinding}}">{{unbinding?'正在解除…':'解除绑定'}}</button>
+      <button wx:if="{{editing}}" class="button secondary" bindtap="cancelSetup" disabled="{{notifying || unbinding}}">返回课表</button>
+    </view>
+    <block wx:if="{{configured && hasSchedule && !editing && days.length}}">
+    <view wx:if="{{warning}}" class="warning">{{warning}}</view>
+    <view class="row watch-week">
+      <button class="watch-arrow" data-days="-7" bindtap="week" aria-label="上一周" disabled="{{!hasPrevious}}"><view class="watch-arrow-disc" aria-hidden="true"><view class="watch-chevron watch-chevron-left"/></view></button>
+      <view class="watch-week-label" data-days="0" bindtap="week" role="button" aria-label="返回本周">
+        <text class="watch-date-range">{{weekLabel}}</text>
+        <text class="watch-week-number">第 {{weekNumber}} 周</text>
+      </view>
+      <button class="watch-arrow" data-days="7" bindtap="week" aria-label="下一周" disabled="{{!hasNext}}"><view class="watch-arrow-disc" aria-hidden="true"><view class="watch-chevron watch-chevron-right"/></view></button>
+    </view>
+    <view class="watch-legend" wx:if="{{days.length}}">
+      <view wx:for="{{modes}}" wx:key="id"><view class="watch-swatch mode-{{item.id}}"/><text>{{item.label}}</text></view>
+    </view>
+    <view class="watch-scroll" bindtouchstart="{{gesture.start}}" bindtouchmove="{{gesture.move}}"
+      bindtouchend="{{gesture.end}}" bindtouchcancel="{{gesture.cancel}}"
+      data-next="{{hasNext}}" data-previous="{{hasPrevious}}" data-busy="{{loading || !!previousGrid}}"
+      data-reduced="{{reducedMotion}}" gestureReset="{{gestureReset}}" change:gestureReset="{{gesture.reset}}">
+      <template wx:if="{{previousGrid}}" is="week-grid" data="{{days:previousGrid.days,rows:previousGrid.rows,today:previousGrid.today,gridClass:'watch-grid-out '+weekMotion}}"/>
+      <view class="watch-grid-stage">
+        <template is="week-grid" data="{{days:days,rows:rows,today:today,gridClass:weekMotion?'watch-grid-in '+weekMotion:''}}"/>
+      </view>
+    </view>
+    <view id="watch-notices" class="card glass-group watch-status">
+      <view class="row group-row">
+        <text class="section-title">微信通知</text>
+        <text class="watch-balance {{wechatLimit>wechatAvailable?'watch-balance-low':''}}">剩余 {{wechatAvailable}} 次</text>
+      </view>
+      <view wx:if="{{wechatLimit>wechatAvailable}}" class="watch-quota-warning">{{wechatAvailable?'次数偏少，建议现在多补几次。':'次数已用完，课堂检测已暂停。'}}</view>
+      <button wx:if="{{templateId}}" class="button primary watch-quota-add" data-quota="{{true}}" bindtap="requestWechat" disabled="{{notifying || wechatAvailable>=wechatLimit}}">{{notifying?'正在添加…':(wechatAvailable>=wechatLimit?'次数已满':'添加 1 次通知')}}</button>
+      <view wx:if="{{quotaFeedback}}" class="{{quotaFailed?'watch-quota-warning':'watch-quota-feedback'}}" role="status">{{quotaFeedback}}</view>
+      <view class="watch-notice-guide">
+        <text>每个账号最多存 {{wechatLimit}} 次，每次授权可发一条开课通知。你可以在这里或首页逐次添加。</text>
+        <text>次数用完后，后台检测会暂停，添加后恢复。勾选微信的「总是保持以上选择」，后续添加可复用已选授权。</text>
+      </view>
+      <view class="row watch-status-links">
+        <text wx:if="{{lastNoticeLabel}}" class="muted">最近开课通知 · {{lastNoticeLabel}}</text>
+        <text class="watch-edit-link" bindtap="editSetup" role="button">更换检测账号</text>
+      </view>
+    </view>
+    </block>
+  </view>
+  <view wx:if="{{active}}" class="watch-backdrop" bindtap="close">
+    <view class="watch-sheet" catchtap="noop">
+      <view class="section-title">{{active.title}}</view><view class="muted">{{active.dateLabel}}</view>
+      <view wx:for="{{modes}}" wx:key="id" class="row watch-mode-option" data-mode="{{item.id}}" bindtap="chooseMode" role="button">
+        <view class="row"><view class="watch-swatch mode-{{item.id}}"/><text>{{item.label}}</text></view><text wx:if="{{active.mode===item.id}}" class="accent">✓</text>
+      </view>
+      <button class="button secondary" disabled="{{saving}}" bindtap="close">取消</button>
+    </view>
+  </view>
+</view>

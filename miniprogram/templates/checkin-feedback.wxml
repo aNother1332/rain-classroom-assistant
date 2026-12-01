@@ -1,0 +1,10 @@
+<template name="checkin-feedback">
+  <view class="checkin-feedback" role="status" aria-label="签到成功">
+    <view class="checkin-mark" aria-hidden="true">
+      <view class="checkin-orbit"><view class="checkin-arc arc-top"/><view class="checkin-arc arc-bottom"/></view>
+      <view class="checkin-circle"/>
+      <view class="checkin-tick"/>
+    </view>
+    <text>签到成功</text>
+  </view>
+</template>

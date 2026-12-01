@@ -1,0 +1,25 @@
+:host{display:block}.swipe-row{position:relative;overflow:hidden;border-radius:32rpx;margin:24rpx 0;touch-action:pan-y}.swipe-action{position:absolute;right:0;top:0;bottom:0;width:78px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#dc7e6555,#64ffec40);border:1rpx solid #90fff255;border-radius:28rpx;color:#ccfff9;font-size:25rpx;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif}.swipe-content{position:relative;transition:transform 200ms cubic-bezier(.23,1,.32,1)}.dragging{transition:none}.swipe-closer{position:absolute;inset:0;z-index:2}@media(prefers-reduced-motion:reduce){.swipe-content{transition:none}}
+
+.swipe-action{opacity:0;pointer-events:none;transition:opacity 140ms ease;color:var(--accent,#ccfff9)}.action-visible{opacity:1;pointer-events:auto}.reduce-motion .swipe-content{transition:none}
+
+.swipe-action{background:linear-gradient(145deg,#ff67314a,#ffc84228);border-color:#ff9b454f;color:#ffca83}
+
+/* A flat row follows an interruptible spring; CSS never competes for its transform. */
+.ui-flat .swipe-content{transition:none}
+
+.ui-flat .swipe-action {
+  background:linear-gradient(155deg,var(--glass-secondary-top,#fcfdff),var(--glass-secondary-bottom,#dfeaff));
+  border-color:var(--glass-edge,#fff);
+  color:var(--accent,#0066cc);
+  box-shadow:inset 0 1rpx 0 var(--glass-rim,#fff);
+  transition:transform 220ms var(--glass-release,cubic-bezier(.25,1.48,.46,1)),opacity 140ms ease;
+}
+.ui-flat .swipe-action.action-pressed {
+  transform:scale(.96);
+  opacity:.82;
+  transition:transform 100ms cubic-bezier(.23,1,.32,1),opacity 100ms ease;
+}
+.ui-flat.reduce-motion .swipe-action.action-pressed { transform:none;transition:opacity 100ms ease; }
+@media(prefers-reduced-motion:reduce) {
+  .ui-flat .swipe-action.action-pressed { transform:none;transition:opacity 100ms ease; }
+}

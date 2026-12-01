@@ -1,0 +1,61 @@
+{
+  "entryPagePath": "pages/home/index",
+  "pages": [
+    "pages/home/index",
+    "pages/class-watch/index",
+    "pages/login/index",
+    "pages/classroom/index",
+    "pages/settings/index",
+    "pages/index/index",
+    "pages/blackboard/index",
+    "pages/courses/index",
+    "pages/platform/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "你科打卡助手",
+    "navigationBarBackgroundColor": "#dceaf8",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#eef4fb",
+    "backgroundColorTop": "#dceaf8",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于本人主动发起的课堂定位签到"
+    }
+  },
+  "sitemapLocation": "sitemap.json",
+  "usingComponents": {
+    "rain-banner": "/components/rain-banner/index"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#52657d",
+    "selectedColor": "#0066cc",
+    "backgroundColor": "#eef4fb",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "课堂"
+      },
+      {
+        "pagePath": "pages/courses/index",
+        "text": "课程"
+      },
+      {
+        "pagePath": "pages/blackboard/index",
+        "text": "作业"
+      },
+      {
+        "pagePath": "pages/settings/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ]
+}

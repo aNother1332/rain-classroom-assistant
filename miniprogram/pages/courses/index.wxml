@@ -1,0 +1,24 @@
+<import src="../../templates/checkin-feedback.wxml"/>
+<template name="course-card"><view class="card course">
+    <view bindtap="toggle" data-id="{{course.id}}" class="pressable course-header" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24"><view class="course-name"><view class="section-title">{{course.title}}</view><view class="muted">{{course.teacher || '课程'}} · {{course.count}} 条课次</view></view><text class="chevron {{course.expanded?'expanded':''}}">›</text></view>
+    <view class="accordion-content course-accordion {{course.expanded?'expanded':''}}"><view class="accordion-inner" wx:if="{{course.expanded || closingCourses[course.id]===true}}"><view class="lesson-row" wx:for="{{course.lessons}}" wx:key="id" wx:for-item="lesson"><view class="row"><text class="tag">{{lesson.activityLabel}}</text><text class="attendance state-{{lesson.appCheckin.state || 'unknown'}}">{{lesson.statusLabel}}</text></view><view class="lesson-time mono">{{lesson.timeLabel}}</view><view class="muted">{{lesson.timeSource}} {{lesson.room}}</view><view wx:if="{{lesson.appTimeLabel}}" class="muted">入课：{{lesson.appTimeLabel}}</view><view wx:if="{{lesson.statusMessage}}" class="warning">{{lesson.statusMessage}}</view><button wx:if="{{lesson.active}}" class="button secondary" data-id="{{lesson.id}}" bindtap="enter" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">{{lesson.checked?'进入课堂':'入课'}}</button></view><view wx:if="{{!course.count}}" class="empty">暂无课次</view></view></view>
+  </view></template>
+<view class="app-shell ui-flat {{isForeground?'foreground':'background'}} theme-{{theme}} {{reducedMotion?'reduce-motion':''}}">
+<template wx:if="{{checkinFeedback}}" is="checkin-feedback"/>
+
+<view class="page courses-page">
+  <view class="page-header"><view class="title">课程</view></view>
+  <rain-banner theme="{{theme}}" reduced-motion="{{reducedMotion}}"/>
+  <view wx:if="{{accounts.length}}" class="card glass-group course-filter">
+    <picker range="{{accounts}}" range-key="label" value="{{accountIndex}}" bindchange="chooseAccount"><view class="row group-row"><text class="muted">账号</text><view class="row picker-value"><text class="filter-account">{{accounts[accountIndex].label}}</text><text class="chevron">›</text></view></view></picker>
+    <picker class="group-divider" range="{{ranges}}" value="{{range}}" bindchange="range"><view class="row group-row"><text class="muted">课次范围</text><view class="row picker-value"><text>{{ranges[range]}}</text><text class="chevron">⌄</text></view></view></picker>
+  </view>
+  <view class="error" wx:if="{{error}}">{{error}}</view><view class="warning" wx:if="{{catalogError}}">{{catalogError}}。下方显示已保存的课次。</view>
+  <view class="row list-heading" wx:if="{{courses.length}}"><text class="section-title">全部课程</text><text class="muted">{{courseCount}} 门 · {{lessonCount}} 课次</text></view>
+  <view class="coverage" wx:if="{{loading || coverage}}"><text>{{loading?'更新中':coverage}}</text></view>
+  <course-swipe class="course-swipe" reduced-motion="{{reducedMotion}}" wx:for="{{courses}}" wx:key="id" course-id="{{item.id}}" open="{{swipeOpenId===item.id}}" action-label="收起" bind:reveal="revealCourse" bind:action="archiveCourse"><template is="course-card" data="{{course:item, closingCourses:closingCourses}}"/></course-swipe>
+  <view wx:if="{{archivedCount}}" class="pressable directory-header card row" bindtap="toggleArchived" role="button" aria-expanded="{{archivedOpen}}" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24"><view class="row"><image class="directory-icon" src="/assets/icons/flat-courses-{{theme}}-active.png"/><text class="section-title">已收起课程</text><text class="pill">{{archivedCount}}</text></view><text class="chevron {{archivedOpen?'expanded':''}}">›</text></view>
+  <view class="accordion-content directory-contents {{archivedOpen?'expanded':''}}"><view class="accordion-inner" wx:if="{{archivedOpen}}"><course-swipe class="course-swipe" reduced-motion="{{reducedMotion}}" wx:for="{{archivedCourses}}" wx:key="id" course-id="{{item.id}}" open="{{swipeOpenId===item.id}}" action-label="恢复" bind:reveal="revealCourse" bind:action="restoreCourse"><template is="course-card" data="{{course:item, closingCourses:closingCourses}}"/></course-swipe></view></view>
+  <view class="card empty" wx:if="{{!courses.length && !loading}}">{{accountId?(archivedCount?'课程已收起':'暂无课程记录'):'未绑定账号'}}</view>
+  
+</view></view>

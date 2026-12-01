@@ -1,0 +1,88 @@
+.dock-wrap {
+  position:fixed;
+  left:28rpx;
+  right:28rpx;
+  bottom:calc(14rpx + env(safe-area-inset-bottom));
+  z-index:15;
+  pointer-events:none;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+}
+.dock {
+  --dock-radius:47rpx;
+  --dock-inset:8rpx;
+  --dock-edge:1rpx;
+  --dock-ease:cubic-bezier(.23,1,.32,1);
+  position:relative;
+  display:flex;
+  align-items:center;
+  padding:var(--dock-inset);
+  border:var(--dock-edge) solid;
+  border-radius:var(--dock-radius);
+  pointer-events:auto;
+  touch-action:pan-y;
+}
+.light .dock {
+  background:#f2f7fce8;
+  border-color:#ffffffde;
+  box-shadow:0 5rpx 20rpx #24344e25;
+}
+.dark .dock {
+  background:#2e3d50eb;
+  border-color:#879ab24d;
+  box-shadow:0 5rpx 20rpx #080e1f66;
+}
+.dock-track {
+  position:absolute;
+  inset:var(--dock-inset);
+  pointer-events:none;
+}
+.dock-selection {
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  width:25%;
+  box-sizing:border-box;
+  border:1rpx solid;
+  border-radius:calc(var(--dock-radius) - var(--dock-inset) - var(--dock-edge));
+}
+.settling .dock-selection { transition-property:transform; transition-timing-function:cubic-bezier(.33333,1,.66667,1); }
+.light .dock-selection {
+  background:#cddff4b3;
+  border-color:rgba(74,143,245,.22);
+}
+.dark .dock-selection {
+  background:#486d9a85;
+  border-color:rgba(131,179,255,.32);
+}
+.tracking .dock-selection { transition:none; }
+.item {
+  position:relative;
+  display:flex;
+  flex:1;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  padding:12rpx 0 14rpx;
+  font-size:20rpx;
+  line-height:1.4;
+  transition:transform 180ms var(--dock-ease),opacity 120ms ease,color 120ms ease;
+}
+.light .item { color:#636366; }
+.light .selected { color:#0066cc; }
+.dark .item { color:#aeaeb2; }
+.dark .selected { color:#409cff; }
+.icon { width:36rpx;height:36rpx;margin-bottom:8rpx; }
+.pressed { transform:scale(.95);opacity:.8;transition:transform 100ms var(--dock-ease),opacity 100ms ease; }
+.tracking .pressed { transform:none;opacity:1;transition:none; }
+.reduce-motion .dock-selection { transition-property:none; }
+.reduce-motion .pressed { transform:none; }
+@media(prefers-reduced-motion:reduce) {
+  .settling .dock-selection { transition-property:none; }
+  .pressed { transform:none; }
+}
+
+@media(prefers-reduced-transparency:reduce) {
+  .light .dock { background:#edf4fc; }
+  .dark .dock { background:#27394c; }
+}

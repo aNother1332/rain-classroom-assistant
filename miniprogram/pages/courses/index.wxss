@@ -1,0 +1,12 @@
+.course-summary{display:flex;align-items:center;gap:44rpx;margin:0 0 32rpx;padding:4rpx 0 30rpx;border-bottom:1rpx solid var(--line)}.course-summary>view{display:flex;align-items:baseline;gap:12rpx}.course-summary .data-number{font-size:54rpx;font-weight:750;line-height:1.2}.summary-label{font-size:22rpx;color:var(--muted)}.course-summary>.serial{margin-left:auto;font-size:16rpx;text-align:right;max-width:100rpx;line-height:1.8}.course-filter{margin-bottom:22rpx}.filter-account{font-size:26rpx}.coverage{color:var(--subtle);font-size:20rpx;line-height:1.8;margin:22rpx 0 28rpx;gap:12rpx}.coverage>.link{font-size:21rpx;flex-shrink:0}.record-note{color:var(--muted);font-size:23rpx;line-height:1.8;margin:16rpx 0 30rpx;padding:22rpx;border:1rpx solid var(--line);border-radius:16rpx}.course{padding:28rpx 26rpx}.course .section-title{margin:0 0 9rpx;font-size:34rpx}.course .muted{font-size:22rpx}.course-name{flex:1;min-width:0}.course-header{gap:6rpx}.course-header .chevron{margin-left:20rpx}.lesson-row{border-top:1rpx solid var(--line);padding-top:24rpx;margin-top:24rpx;animation:reveal 180ms var(--ease-out)}.lesson-time{font-size:26rpx;font-weight:500;margin-top:20rpx}.attendance{font-size:22rpx;color:var(--muted)}.attendance.state-success{color:var(--accent)}.attendance.state-dynamic{color:var(--warning)}.attendance.state-failed{color:var(--error)}.course .empty{padding:30rpx 0;font-size:24rpx}
+
+.directory-header{margin-bottom:0;padding:28rpx}.directory-header .section-title{margin:0;font-size:32rpx}.directory-header .row{gap:18rpx}.directory-icon{width:34rpx;height:34rpx}.directory-contents .course{margin-left:12rpx;margin-right:0}.directory-contents.expanded{overflow:visible}.directory-contents .accordion-inner{padding:0 1rpx}.directory-contents .directory-contents{margin-left:0}.page-header .theme-chip{font-size:22rpx;padding:8rpx 18rpx}
+
+course-swipe .course{margin:0}.directory-contents course-swipe .course{margin:0}.directory-contents .accordion-inner{padding:0}.directory-contents{overflow:hidden}
+
+.course{margin:0}
+
+.directory-contents .course{margin:0}
+
+.ui-flat .course-accordion { transition:grid-template-rows 160ms var(--ease-out),opacity 135ms var(--ease-out); }
+.ui-flat .course-accordion .accordion-inner { transition:transform 160ms var(--ease-out); }

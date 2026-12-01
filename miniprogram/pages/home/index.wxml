@@ -1,0 +1,80 @@
+<import src="../../templates/checkin-feedback.wxml"/>
+<template name="hero-lesson">
+      <view class="card live-card hero-lesson">
+        <view class="live-trajectory" aria-hidden="true"><view/><view/></view>
+        <view class="row">
+          <view class="live-indicator"><view class="live-signal"><view wx:if="{{!leaving}}" class="live-pulse" aria-hidden="true"/><view class="status-dot"/></view>正在上课</view>
+          <text class="pill state-{{item.appCheckin.state || 'unknown'}}">{{item.statusLabel}}</text>
+        </view>
+        <view class="live-title">{{item.title}}</view>
+        <view class="muted" wx:if="{{item.teacher || item.room}}">{{item.teacher}} {{item.room}}</view>
+        <view wx:if="{{item.statusMessage}}" class="warning">{{item.statusMessage}}</view>
+        <view wx:if="{{leaving}}" class="button outgoing-classroom-action">{{item.checked?'进入课堂':'入课'}}</view>
+        <button wx:else class="button" data-id="{{item.id}}" bindtap="enter" loading="{{enteringLessonId===item.id}}" disabled="{{!!enteringLessonId}}" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">{{item.checked?'进入课堂':'入课'}}</button>
+      </view>
+</template>
+<view class="app-shell ui-flat {{isForeground?'foreground':'background'}} theme-{{theme}} {{reducedMotion?'reduce-motion':''}}">
+  <template wx:if="{{checkinFeedback}}" is="checkin-feedback"/>
+  <view class="page home-page">
+    <view class="home-top row">
+      <text class="title">课堂</text>
+      <view class="connection-chip {{accounts.length && !error?'connected':''}}">
+        <view class="status-dot {{busy?'scanning':''}}"/>
+        <text>{{error?'连接异常':accounts.length?'已连接':accountsLoaded?'未绑定':'连接中'}}</text>
+      </view>
+    </view>
+    <view wx:if="{{accounts.length}}" class="home-identity row">
+      <picker class="account-picker" range="{{accounts}}" range-key="label" value="{{accountIndex}}" bindchange="chooseAccount">
+        <view class="identity-picker">
+          <view class="identity-copy {{accounts[accountIndex].profile.school?'with-school':''}}">
+            <text class="account-name">{{accounts[accountIndex].profile.name}}</text>
+            <text wx:if="{{accounts[accountIndex].profile.school}}" class="muted identity-school">{{accounts[accountIndex].profile.school}}</text>
+          </view>
+          <text class="chevron">⌄</text>
+        </view>
+      </picker>
+      <picker range="{{modes}}" value="{{modeIndex}}" bindchange="chooseMode">
+        <view class="mode-chip"><text>{{modeLabel}}</text><text class="chevron">⌄</text></view>
+      </picker>
+    </view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <view wx:if="{{message}}" class="success-note">{{message}}</view>
+    <rain-banner theme="{{theme}}" reduced-motion="{{reducedMotion}}"/>
+    <view class="hero-stage {{lessons.length?'hero-live':''}}">
+      <view wx:if="{{!lessons.length || planetLeaving}}" class="idle-stage {{leavingLessons.length?'planet-returning':''}} {{planetLeaving?'planet-leaving':''}}" aria-hidden="{{planetLeaving}}">
+        <view class="orbital-scene" aria-hidden="true">
+          <view class="orbit-ring ring-one"><view class="orbit-satellite"><view class="orbit-star"/></view></view>
+          <view class="orbit-ring ring-two"><view class="orbit-satellite"><view class="orbit-star"/></view></view>
+          <view class="orbit-ring ring-three"/>
+          <view class="liquid-orb"><view class="orb-inner"/></view>
+        </view>
+        <view class="idle-title">{{!accountsLoaded && error?'连接中断':accounts.length?'暂无课堂':'雨课堂'}}</view>
+        <button wx:if="{{!accounts.length && !planetLeaving}}" class="button connect-button" disabled="{{!accountsLoaded && !!error}}" bindtap="login" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">绑定账号</button>
+      </view>
+      <view wx:if="{{lessons.length || leavingLessons.length}}" class="hero-lessons {{leavingLessons.length?'lesson-leaving':''}}" aria-hidden="{{!!leavingLessons.length}}">
+        <block wx:for="{{leavingLessons.length?leavingLessons:lessons}}" wx:key="id">
+          <template is="hero-lesson" data="{{item:item, leaving:!!leavingLessons.length, enteringLessonId:enteringLessonId}}"/>
+        </block>
+      </view>
+    </view>
+    <view class="home-extras">
+      <view class="home-entry-row">
+        <view class="card home-entry class-watch-link pressable" role="button" bindtap="openClassWatch" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">
+          <text class="platform-glyph" aria-hidden="true">课</text>
+          <text class="platform-name">课堂提醒</text>
+          <text class="chevron" aria-hidden="true">›</text>
+        </view>
+        <view class="card home-entry tm-entry pressable" role="button" bindtap="openPlatform" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">
+          <text class="platform-glyph" aria-hidden="true">微</text>
+          <text class="platform-name">微助教</text>
+          <text class="chevron" aria-hidden="true">›</text>
+        </view>
+      </view>
+      <view wx:if="{{watchStatus.configured && watchStatus.hasSchedule && watchStatus.templateId && watchStatus.wechatLimit > watchStatus.wechatAvailable}}" class="row home-watch-quota">
+        <view class="home-watch-tip"><text class="home-watch-tip-tag">TIP</text><text>课堂提醒剩余 {{watchStatus.wechatAvailable}}/{{watchStatus.wechatLimit}} 次</text></view>
+        <button class="button home-watch-add" bindtap="addWatchNotice" disabled="{{addingWatchNotice}}" aria-label="添加一次课堂提醒">{{addingWatchNotice?'添加中':'添加 1 次'}}</button>
+      </view>
+    </view>
+    <view class="version">{{displayVersion}}</view>
+  </view>
+</view>

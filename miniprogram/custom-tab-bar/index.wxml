@@ -1,0 +1,13 @@
+<view class="dock-wrap {{theme}} {{reducedMotion?'reduce-motion':''}}">
+  <view class="dock {{tracking?'tracking':''}} {{settleDuration?'settling':''}}" bindtouchstart="startDrag" bindtouchmove="moveDrag" bindtouchend="endDrag" bindtouchcancel="cancelDrag">
+    <view class="dock-track" aria-hidden="true">
+      <view class="dock-selection" style="transform:translate3d({{(dragPosition>=0?dragPosition:selected)*100}}%,0,0);transition-duration:{{settleDuration}}ms"/>
+    </view>
+    <view wx:for="{{tabs}}" wx:key="path" class="item {{(settleIndex>=0?settleIndex:selected)===index?'selected':''}}"
+      data-index="{{index}}" bindtap="select" role="button" aria-label="{{item.name}}"
+      aria-current="{{selected===index?'page':'false'}}" hover-class="pressed" hover-start-time="0" hover-stay-time="24">
+      <image class="icon" src="/assets/icons/flat-{{item.icon}}-{{theme}}-{{(settleIndex>=0?settleIndex:selected)===index?'active':'normal'}}.png"/>
+      <text>{{item.name}}</text>
+    </view>
+  </view>
+</view>

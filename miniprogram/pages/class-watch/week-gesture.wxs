@@ -1,0 +1,116 @@
+var SETTLE = 'transform 140ms cubic-bezier(0.23, 1, 0.32, 1)';
+var WEEK_TURN_DISTANCE = 48;
+
+function point(touch) {
+  return { x: touch.clientX, y: touch.clientY };
+}
+
+function setPosition(owner, x, animate) {
+  var grid = owner.selectComponent('.watch-grid-stage');
+  if (grid) {
+    grid.setStyle({
+      transform: 'translate3d(' + x + 'px,0,0)',
+      transition: animate ? SETTLE : 'none'
+    });
+  }
+}
+
+function start(event, owner) {
+  var node = owner.selectComponent('.watch-scroll');
+  if (!node) return;
+  var state = node.getState();
+  state.touch = null;
+  state.suppressTap = false;
+  var dataset = node.getDataset();
+  settle(state, owner, false);
+  if (dataset.busy || event.touches.length !== 1) return;
+  var touch = point(event.touches[0]);
+  state.touch = { x: touch.x, y: touch.y, axis: '' };
+}
+
+function offset(dx, dataset) {
+  var allowed = dx < 0 ? dataset.next : dataset.previous;
+  var distance = Math.abs(dx);
+  var travel = allowed
+    ? Math.min(112, Math.min(distance, WEEK_TURN_DISTANCE) * 0.4 + Math.max(0, distance - WEEK_TURN_DISTANCE))
+    : Math.min(12, distance * 0.18);
+  return Math.round(travel) * (dx < 0 ? -1 : 1);
+}
+
+function move(event, owner) {
+  var node = owner.selectComponent('.watch-scroll');
+  if (!node) return;
+  var state = node.getState();
+  var touch = state.touch;
+  if (!touch || touch.axis === 'y') return;
+  if (event.touches.length !== 1) {
+    cancel(event, owner);
+    return;
+  }
+  var current = point(event.touches[0]);
+  var dx = current.x - touch.x;
+  var dy = current.y - touch.y;
+  if (!touch.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 8) {
+    touch.axis = Math.abs(dx) > Math.abs(dy) * 1.35 ? 'x' : 'y';
+  }
+  if (touch.axis !== 'x') return;
+  state.suppressTap = true;
+  var dataset = node.getDataset();
+  if (!dataset.reduced) {
+    var x = offset(dx, dataset);
+    if (x !== state.x) {
+      state.x = x;
+      setPosition(owner, x, false);
+    }
+  }
+  return false;
+}
+
+function settle(state, owner, animate) {
+  if (state.x) setPosition(owner, 0, animate);
+  state.x = 0;
+}
+
+function end(event, owner) {
+  var node = owner.selectComponent('.watch-scroll');
+  if (!node) return;
+  var state = node.getState();
+  var touch = state.touch;
+  state.touch = null;
+  settle(state, owner, true);
+  if (!touch || touch.axis === 'y' || !event.changedTouches || !event.changedTouches.length) return;
+  var current = point(event.changedTouches[0]);
+  var dx = current.x - touch.x;
+  var dy = current.y - touch.y;
+  var dataset = node.getDataset();
+  var canTurn = dx < 0 ? dataset.next : dataset.previous;
+  if (!dataset.busy && canTurn && Math.abs(dx) >= WEEK_TURN_DISTANCE && Math.abs(dx) > Math.abs(dy) * 1.35) {
+    state.suppressTap = true;
+    owner.callMethod('commitWeekSwipe', { amount: dx < 0 ? 7 : -7 });
+    return false;
+  }
+  if (state.suppressTap) return false;
+}
+
+function cancel(event, owner) {
+  var node = owner.selectComponent('.watch-scroll');
+  if (!node) return;
+  var state = node.getState();
+  state.touch = null;
+  settle(state, owner, true);
+}
+
+function reset(value, previous, owner, node) {
+  var state = node.getState();
+  state.touch = null;
+  settle(state, owner, false);
+}
+
+function open(event, owner) {
+  var source = owner.selectComponent('.watch-scroll');
+  if (!source || source.getState().suppressTap || source.getDataset().busy) return;
+  var dataset = event.instance.getDataset();
+  owner.callMethod('openCell', { day: dataset.day, block: dataset.block });
+}
+
+module.exports = { start: start, move: move, end: end, cancel: cancel, reset: reset, open: open };

@@ -1,0 +1,19 @@
+<import src="../../templates/checkin-feedback.wxml"/>
+<view class="app-shell ui-flat {{isForeground?'foreground':'background'}} theme-{{theme}} {{reducedMotion?'reduce-motion':''}}">
+  <template wx:if="{{checkinFeedback}}" is="checkin-feedback"/>
+  <rain-banner theme="{{theme}}" reduced-motion="{{reducedMotion}}"/>
+  <view class="page detail-page login-page">
+    <view class="page-header"><view class="title">绑定雨课堂</view></view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <view class="card login-card">
+      <view class="section-title">微信扫码</view>
+      <image class="study-image login-code" wx:if="{{qrImage}}" src="{{qrImage}}" mode="aspectFit" bindtap="preview"/>
+      <view wx:if="{{status}}" class="muted {{status==='绑定成功'?'state-success':''}}">{{status}}</view>
+      <view class="divider"/>
+      <picker range="{{nodes}}" value="{{nodeIndex}}" bindchange="node">
+        <view class="row login-node"><text class="muted">节点</text><view>{{nodes[nodeIndex]}} <text class="chevron">›</text></view></view>
+      </picker>
+      <button class="button" loading="{{busy}}" disabled="{{busy}}" bindtap="startQr" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">{{qrImage?'刷新二维码':'获取二维码'}}</button>
+    </view>
+  </view>
+</view>

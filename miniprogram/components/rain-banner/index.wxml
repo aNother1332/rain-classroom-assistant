@@ -1,0 +1,5 @@
+<view class="banner ui-flat {{theme}} {{reducedMotion?'reduce-motion':''}}" wx:if="{{lessons.length}}">
+  <view class="heading">雨课堂正在开课</view>
+  <view class="lesson" wx:for="{{lessons}}" wx:key="id"><text class="name">{{item.title}}</text><button data-id="{{item.id}}" bindtap="sign" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24" loading="{{busyId===item.id}}" disabled="{{!!busyId}}">签到</button></view>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+</view>

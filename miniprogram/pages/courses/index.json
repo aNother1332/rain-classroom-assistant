@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "课程",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "course-swipe": "/components/course-swipe/index"
+  }
+}

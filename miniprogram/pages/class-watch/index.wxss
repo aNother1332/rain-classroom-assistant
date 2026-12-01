@@ -1,0 +1,88 @@
+.watch-page { --watch-full:#c5ddfa;--watch-edges:#f6e3b8;--watch-off:#e5ebf3; }
+.theme-dark .watch-page { --watch-full:#294c77;--watch-edges:#574326;--watch-off:#334253; }
+.watch-page .mode-full,.watch-sheet .mode-full { background:var(--watch-full,#c5ddfa); }
+.watch-page .mode-edges,.watch-sheet .mode-edges { background:var(--watch-edges,#f6e3b8); }
+.watch-page .mode-off,.watch-sheet .mode-off { background:var(--watch-off,#e5ebf3); }
+.theme-dark .watch-sheet { --watch-full:#4975a6;--watch-edges:#98733f;--watch-off:#526071; }
+.watch-page .glass-group.watch-setup { margin-top:24rpx;padding-bottom:22rpx; }
+.watch-setup .button,.watch-status .button { margin-bottom:0; }
+.watch-sync,.watch-help { color:var(--muted);font-size:24rpx;line-height:1.5; }
+.watch-help { margin-top:14rpx; }
+.watch-page .glass-group.watch-status { margin-top:20rpx;padding-bottom:22rpx; }
+.watch-status .section-title { margin:0; }
+.watch-balance { color:var(--accent);font-size:24rpx;font-weight:650;white-space:nowrap; }
+.watch-balance-low,.watch-quota-warning { color:var(--warning); }
+.watch-quota-warning,.watch-quota-feedback { font-size:24rpx;line-height:1.45; }
+.watch-quota-feedback { color:var(--success);margin-top:10rpx; }
+.watch-notice-guide { display:flex;flex-direction:column;gap:7rpx;margin-top:16rpx;color:var(--muted);font-size:23rpx;line-height:1.48; }
+.watch-status-links { flex-wrap:wrap;gap:8rpx 16rpx;margin-top:10rpx;font-size:22rpx; }
+.watch-edit-link { margin-left:auto;padding:10rpx 0;color:var(--accent); }
+.watch-quota-add { margin-top:12rpx; }
+.watch-week { margin:24rpx 0 16rpx;gap:8rpx; }
+.watch-arrow,.watch-arrow[disabled] {
+  display:flex;align-items:center;justify-content:center;flex:none;
+  width:78rpx;height:78rpx;min-height:0;margin:0;padding:0;
+  border:0;border-radius:50%;background:transparent;color:var(--accent);
+}
+.watch-arrow::after { border:0; }
+.watch-arrow-disc {
+  display:flex;align-items:center;justify-content:center;width:48rpx;height:48rpx;
+  border:1rpx solid var(--line);border-radius:50%;background:var(--panel-soft);
+}
+.watch-arrow:active:not([disabled]) .watch-arrow-disc { background:var(--accent-soft); }
+.watch-arrow[disabled] .watch-arrow-disc { opacity:.38; }
+.watch-chevron { width:10rpx;height:10rpx;border:solid currentColor;border-width:2.5rpx 2.5rpx 0 0; }
+.watch-chevron-left { transform:translateX(2rpx) rotate(-135deg); }
+.watch-chevron-right { transform:translateX(-2rpx) rotate(45deg); }
+.watch-week-label {
+  display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:3rpx;
+  text-align:center;font-variant-numeric:tabular-nums;
+}
+.watch-date-range,.watch-week-number { display:block;white-space:nowrap; }
+.watch-date-range { font-size:31rpx;font-weight:700;line-height:1.25; }
+.watch-week-number { font-size:23rpx;font-weight:500;color:var(--muted);line-height:1.35; }
+.watch-legend { display:flex;flex-wrap:wrap;gap:12rpx 22rpx;margin:12rpx 0 22rpx;color:var(--muted);font-size:22rpx; }
+.watch-legend>view { display:flex;align-items:center;gap:8rpx; }
+.watch-swatch { flex:none;display:inline-block;width:24rpx;height:24rpx;border-radius:8rpx;border:1rpx solid var(--line); }
+.watch-header { position:relative; }
+.app-shell.ui-flat .watch-header .title { font-size:38rpx;letter-spacing:-.65rpx;line-height:1.25;margin:6rpx 0 10rpx; }
+.watch-header .watch-progress { position:absolute;left:18rpx;right:18rpx;bottom:-12rpx;margin:0; }
+.watch-scroll { position:relative;width:100%;overflow:hidden;touch-action:pan-y; }
+.watch-grid-stage { width:100%; }
+.watch-grid-in { animation:watch-week-in 200ms var(--ease-out) both; }
+.watch-grid-out { position:absolute;top:0;left:0;pointer-events:none;animation:watch-week-out 200ms var(--ease-out) both; }
+.watch-grid-in.next,.watch-grid-out.previous { --watch-direction:14%; }
+.watch-grid-in.previous,.watch-grid-out.next { --watch-direction:-14%; }
+@keyframes watch-week-in {
+  from { transform:translateX(var(--watch-direction));opacity:.3; }
+  to { transform:translateX(0);opacity:1; }
+}
+@keyframes watch-week-out {
+  from { transform:translateX(0);opacity:1; }
+  to { transform:translateX(var(--watch-direction));opacity:0; }
+}
+.reduce-motion .watch-grid-in { animation:none; }
+.reduce-motion .watch-grid-stage { transform:none!important;transition:none!important; }
+.reduce-motion .watch-grid-out { display:none; }
+@media(prefers-reduced-motion:reduce) {
+  .watch-grid-in { animation:none; }
+  .watch-grid-stage { transform:none!important;transition:none!important; }
+  .watch-grid-out { display:none; }
+}
+.watch-grid { width:100%;padding:2rpx 0 12rpx; }
+.watch-row { display:grid;grid-template-columns:56rpx repeat(5,minmax(0,1fr));gap:4rpx;margin-bottom:8rpx; }
+.watch-hour,.watch-column { min-width:0;min-height:72rpx;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5rpx; }
+.watch-hour,.watch-head { color:var(--muted);font-size:18rpx;font-variant-numeric:tabular-nums; }
+.watch-today { color:var(--accent);font-weight:700; }
+.watch-cell { height:110rpx;min-height:0;padding:8rpx 2rpx;border:1rpx solid var(--line);border-radius:13rpx;text-align:center;font-size:20rpx;font-weight:600;line-height:1.3;overflow-wrap:anywhere; }
+.watch-cell-courses { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden; }
+.watch-cell:active { opacity:.7; }
+.watch-disabled { opacity:.52; }
+.watch-backdrop { position:fixed;inset:0;display:flex;align-items:flex-end;background:#101c3466;z-index:30; }
+.watch-sheet { width:100%;padding:32rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));border-radius:36rpx 36rpx 0 0;background:var(--glass-sheet);border-top:1rpx solid var(--glass-edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:watch-sheet-in 220ms var(--ease-drawer) both; }
+.watch-mode-option { min-height:90rpx;padding:12rpx 0;border-bottom:1rpx solid var(--line);font-weight:650; }
+.watch-mode-option .row { justify-content:flex-start;gap:13rpx; }
+.watch-sheet .button { margin-bottom:0; }
+@keyframes watch-sheet-in { from { transform:translateY(35%);opacity:.4; } to { transform:translateY(0);opacity:1; } }
+.reduce-motion .watch-sheet { animation:none; }
+@media(prefers-reduced-motion:reduce) { .watch-sheet { animation:none; } }

@@ -1,0 +1,113 @@
+<import src="../../templates/checkin-feedback.wxml"/>
+<template name="assignment-card">
+  <view class="card assignment-card">
+    <view class="row assignment-top"><text class="muted assignment-course">{{item.course || '日历事件'}}</text><text class="pill {{item.submitted===true?'state-success':item.submitted===false?'state-dynamic':''}}">{{item.submittedLabel}}</text></view>
+    <view class="content-title assignment-title">{{item.title}}</view>
+    <view class="assignment-deadline"><text class="muted">截止</text><text class="mono">{{item.dueLabel}}</text></view>
+  </view>
+</template>
+<view class="app-shell ui-flat {{isForeground?'foreground':'background'}} theme-{{theme}} {{reducedMotion?'reduce-motion':''}}">
+<template wx:if="{{checkinFeedback}}" is="checkin-feedback"/>
+
+<rain-banner theme="{{theme}}" reduced-motion="{{reducedMotion}}"/>
+<view class="page blackboard-page">
+  <view class="page-header"><view class="title">作业</view>
+  
+  <view class="tabs segmented"><view class="segment-track segment-3" aria-hidden="true"><view class="segment-thumb" style="transform:translateX({{(tab==='binding'?2:tab==='reminders'?1:0)*100}}%)"><view class="segment-surface"/></view></view><view class="tab {{tab==='assignments'?'active':''}}" data-tab="assignments" bindtap="tab" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">作业</view><view class="tab {{tab==='reminders'?'active':''}}" data-tab="reminders" bindtap="tab" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">提醒与邮件</view><view class="tab {{tab==='binding'?'active':''}}" data-tab="binding" bindtap="tab" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">绑定设置</view></view>
+  </view><view class="error" wx:if="{{error}}">{{error}}</view><view class="success-note" wx:if="{{message}}">{{message}}</view>
+  <view wx:if="{{tab==='assignments'}}" class="{{tabMotion?'bb-pane-enter':''}}">
+    <view class="assignment-sync">
+      <view class="row"><text class="muted">{{syncing || refreshing?'更新中':lastSyncLabel}}</text><text class="tag">{{statusUnavailable?'等待重连':syncQueued?'等待更新':mailPartial?'部分学校数据':degraded?'日历数据':'完整数据'}}</text></view>
+      <view class="warning" wx:if="{{mailPaused && !syncing}}">邮件已暂停 · {{schoolMessage}}</view>
+      <view class="bb-help muted" wx:elif="{{mailPartial && !syncing}}">部分提交状态未知。已核实的作业照常提醒。</view>
+      <view class="bb-help muted" wx:elif="{{degraded && configured && !syncing}}">日历数据不包含提交状态。</view>
+      <view class="error" wx:if="{{syncError}}">{{syncError}}</view>
+      <view class="loading-line" wx:if="{{syncing || refreshing}}"><view/></view>
+    </view>
+    <view class="card empty" wx:if="{{!items.length}}">{{configured?(archivedItems.length?'暂无未收起作业':'暂无作业'):'未绑定 Blackboard'}}</view>
+    <view wx:for="{{items}}" wx:key="id" class="assignment-flow {{leavingAssignmentId===item.id?'assignment-exit':''}}">
+      <view class="assignment-flow-inner">
+        <course-swipe course-id="{{item.id}}" open="{{swipeAssignmentId===item.id}}"
+          reduced-motion="{{reducedMotion}}" action-label="收起" bind:reveal="revealAssignment" bind:action="archiveAssignment">
+          <template is="assignment-card" data="{{item:item}}"/>
+        </course-swipe>
+      </view>
+    </view>
+    <view wx:if="{{archivedItems.length}}" class="pressable card row" bindtap="toggleArchives" role="button" aria-expanded="{{archivesOpen}}" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">
+      <view class="row"><text>已收起作业</text><text class="pill">{{archivedItems.length}}</text></view>
+      <text class="chevron {{archivesOpen?'expanded':''}}">›</text>
+    </view>
+    <view wx:if="{{archivedItems.length}}" class="accordion-content {{archivesOpen?'expanded':''}}"><view class="accordion-inner" wx:if="{{archivesOpen}}">
+      <course-swipe wx:for="{{archivedItems}}" wx:key="id" course-id="{{item.id}}" open="{{swipeAssignmentId===item.id}}"
+        reduced-motion="{{reducedMotion}}" action-label="恢复" bind:reveal="revealAssignment" bind:action="restoreAssignment">
+        <template is="assignment-card" data="{{item:item}}"/>
+      </course-swipe>
+    </view></view>
+  </view>
+  <view wx:if="{{tab==='binding'}}" class="{{tabMotion?'bb-pane-enter':''}}">
+    <view class="card"><text class="section-title">Blackboard 日历</text><text class="label">收件邮箱</text><view wx:if="{{configured}}" class="field locked-field">{{mailTo}}</view><input wx:else placeholder-class="field-placeholder" class="field" value="{{mailTo}}" data-field="mailTo" bindinput="field" placeholder="填写本人常用邮箱"/><text class="label">日历订阅链接</text><input placeholder-class="field-placeholder" class="field" value="{{icsUrl}}" data-field="icsUrl" bindinput="field" placeholder="{{hasCalendar?'已加密保存；留空保留原链接':'粘贴本人日历的外部订阅链接'}}"/></view>
+    <view class="card"><text class="section-title">学校登录</text><text class="label">学号</text><input placeholder-class="field-placeholder" class="field" type="number" value="{{sid}}" data-field="sid" bindinput="field"/><text class="label">学校统一认证密码</text><input placeholder-class="field-placeholder" class="field" password value="{{schoolPassword}}" data-field="schoolPassword" bindinput="field" placeholder="{{hasSchoolLogin?'已保存，留空保持不变':'留空使用日历模式'}}"/><view class="bb-help {{schoolVerified && !mailPaused?'state-success':'muted'}}" wx:if="{{hasSchoolLogin}}">{{schoolMessage}}</view><button class="button secondary" disabled="{{busy || !hasSchoolLogin}}" bindtap="checkSchool" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">验证登录</button></view>
+    <button class="button" loading="{{busy}}" disabled="{{busy}}" bindtap="save" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">保存设置</button><button wx:if="{{configured}}" class="button danger" disabled="{{busy}}" bindtap="remove" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">解除 Blackboard 绑定</button>
+  </view>
+  <view wx:if="{{tab==='reminders'}}" class="{{tabMotion?'bb-pane-enter':''}}">
+    <view class="card">
+      <text class="section-title">接收提醒</text>
+      <text class="label">收件邮箱</text>
+      <view wx:if="{{verifiedEmail && !editingEmail}}" class="glass-confirmed">
+        <view class="field locked-field">{{mailTo}}</view>
+        <view class="bb-help state-success">已验证</view>
+        <button class="button secondary edit-email" disabled="{{busy}}" bindtap="editEmail" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">修改接收邮箱</button>
+      </view>
+      <block wx:else>
+        <input placeholder-class="field-placeholder" class="field" value="{{emailDraft}}" disabled="{{busy || !configured}}" data-field="emailDraft" bindinput="field" placeholder="填写本人常用邮箱"/>
+        <button class="button secondary" disabled="{{busy || !configured || !emailDraft}}" bindtap="verify" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">发送邮箱验证码</button>
+        <view class="row" wx:if="{{codeTarget}}">
+          <input placeholder-class="field-placeholder" class="field" type="number" maxlength="6" value="{{code}}" disabled="{{busy}}" data-field="code" bindinput="field" placeholder="验证码"/>
+          <button class="button secondary small" disabled="{{busy || code.length!==6}}" bindtap="confirm" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">验证</button>
+        </view>
+        <button wx:if="{{editingEmail}}" class="button secondary cancel-email" disabled="{{busy}}" bindtap="cancelEmail" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">取消修改</button>
+      </block>
+      <view class="divider"/>
+      <view class="row bb-switch"><text>自动邮件提醒</text><switch color="{{accentColor}}" disabled="{{busy || !configured}}" checked="{{enabled}}" data-field="enabled" bindchange="toggle"/></view>
+      <text class="label">每日汇总时间（北京时间）</text>
+      <picker mode="time" value="{{digestTime}}" disabled="{{!configured}}" bindchange="time"><view class="bb-time">{{digestTime}}</view></picker>
+      <text class="label">截止提醒档位（小时，逗号分隔）</text>
+      <input class="field" value="{{tierText}}" disabled="{{!configured}}" data-field="tierText" bindinput="field" bindblur="blurReminder"/>
+      <text class="label">查看未来多少天的作业</text>
+      <input class="field" type="number" value="{{lookaheadDays}}" disabled="{{!configured}}" data-field="lookaheadDays" bindinput="field" bindblur="blurReminder"/>
+      <view class="row bb-switch"><text>成绩变化提醒（需学校登录）</text><switch color="{{accentColor}}" disabled="{{busy || !configured}}" checked="{{enableGrades}}" data-field="enableGrades" bindchange="toggle"/></view>
+    </view>
+    <view class="card">
+      <text class="section-title">发件方式</text>
+      <view class="row bb-switch"><text>使用自己的 SMTP</text><switch color="{{accentColor}}" checked="{{senderMode==='own'}}" disabled="{{busy || !configured}}" bindchange="sender"/></view>
+      <view class="bb-help {{defaultSenderAvailable?'state-success':'muted'}}" wx:if="{{senderMode==='default'}}">{{defaultSenderAvailable?'默认发件已就绪':'默认发件不可用'}}</view>
+      <block wx:else>
+        <block wx:if="{{editingSmtp}}">
+          <text class="label">邮箱模板</text>
+          <picker range="{{smtpProviders}}" value="{{providerIndex}}" disabled="{{busy}}" bindchange="provider"><view class="bb-time">{{smtpProviders[providerIndex]}}</view></picker>
+          <text class="label">SMTP 主机</text>
+          <input class="field" value="{{smtpHost}}" disabled="{{busy}}" data-field="smtpHost" bindinput="field"/>
+          <text class="label">端口（465 SSL / 587 STARTTLS）</text>
+          <input class="field" type="number" value="{{smtpPort}}" disabled="{{busy}}" data-field="smtpPort" bindinput="field"/>
+          <text class="label">发件邮箱账号</text>
+          <input class="field" value="{{smtpUser}}" disabled="{{busy}}" data-field="smtpUser" bindinput="field"/>
+          <text class="label">SMTP 授权码或应用密码</text>
+          <input class="field" password maxlength="256" value="{{smtpPassword}}" disabled="{{busy}}" data-field="smtpPassword" bindinput="field" placeholder="填写邮箱服务提供的授权码"/>
+          <button class="button" loading="{{busy}}" disabled="{{busy || !smtpComplete}}" bindtap="saveSmtp" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">保存 SMTP</button>
+          <button class="button secondary" disabled="{{busy}}" bindtap="cancelSmtp" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">取消修改</button>
+        </block>
+        <view wx:else class="glass-confirmed">
+          <text class="label">SMTP 主机与端口</text><view class="field locked-field">{{smtpHost}} · {{smtpPort}}</view>
+          <text class="label">发件邮箱账号</text><view class="field locked-field">{{smtpUser}}</view>
+          <view class="bb-help state-success">授权码已保存</view>
+          <button class="button secondary" disabled="{{busy}}" bindtap="editSmtp" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">修改 SMTP</button>
+        </view>
+      </block>
+      <button class="button secondary glass-steady" loading="{{checkingMail}}" disabled="{{busy || (senderMode==='own' && (editingSmtp || !hasOwnSmtp || !verifiedEmail))}}" bindtap="checkMail" hover-class="glass-pressed" hover-start-time="0" hover-stay-time="24">{{checkingMail?'正在检查…':'检查发件连接'}}</button>
+      <view wx:if="{{senderMode==='own' && !verifiedEmail}}" class="reading-note">请先验证接收邮箱，再发送测试邮件。</view>
+    </view>
+    <view class="card"><text class="section-title">最近发送记录</text><view class="muted" wx:if="{{!history.length}}">暂无发送记录</view><view class="bb-history" wx:for="{{history}}" wx:key="id"><view class="row"><text>{{item.kindLabel}}</text><text class="tag {{item.state==='accepted'?'state-success':''}}">{{item.stateLabel}}</text></view><view class="muted bb-meta">{{item.timeLabel}}</view></view></view>
+  </view>
+</view>
+
+</view>

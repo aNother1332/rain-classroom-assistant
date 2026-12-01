@@ -1,0 +1,38 @@
+services:
+  backend:
+    image: rain-classroom-backend:local
+    build:
+      context: ../..
+      dockerfile: deploy/ecs/Dockerfile
+      args:
+        BB_CLI_PACKAGE: ${BB_CLI_PACKAGE:-}
+        BB_CLI_MODULE_DIR: ${BB_CLI_MODULE_DIR:-}
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8787"
+      STORE_BACKEND: sqlite
+      DATABASE_PATH: /app/data/rain.sqlite
+      DEV_AUTH: "false"
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - rain-data:/app/data
+    restart: unless-stopped
+    init: true
+    mem_limit: 1536m
+    cpus: 1.5
+    stop_grace_period: 270s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8787/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+volumes:
+  rain-data:

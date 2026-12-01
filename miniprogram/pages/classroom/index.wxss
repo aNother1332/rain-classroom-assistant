@@ -1,0 +1,23 @@
+.sheet-backdrop{position:fixed;inset:0;background:#030706bd;display:flex;align-items:flex-end;z-index:30}.sheet{width:100%;background:var(--panel);color:var(--text);border:1rpx solid var(--line);border-radius:32rpx 32rpx 0 0;padding:30rpx 30rpx calc(30rpx + env(safe-area-inset-bottom));animation:sheet-enter 240ms cubic-bezier(.32,.72,0,1)}.option{padding:24rpx;background:var(--panel-soft);border:1rpx solid var(--line);border-radius:16rpx;margin:15rpx 0;transition:background-color 150ms ease,border-color 150ms ease}.option.chosen{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}.event-copy{margin-top:15rpx}.sheet .study-image{padding:8rpx}@keyframes sheet-enter{from{transform:translateY(24rpx);opacity:0}to{transform:translateY(0);opacity:1}}.reduce-motion .option{transition:none}@media(prefers-reduced-motion:reduce){.sheet{animation:none}.option{transition:none}}
+
+.sheet-backdrop{background:#02090880;opacity:0;transition:opacity 240ms var(--ease-out);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.sheet-backdrop.sheet-open{opacity:1}.sheet{transform:translateY(100%);transition:transform 240ms var(--ease-drawer);animation:none!important;background:rgba(20,24,33,.88);box-shadow:inset 0 1rpx 0 #fff4,0 -20rpx 80rpx #0003;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-color:#ffffff38}.sheet-open .sheet{transform:translateY(0)}.sheet::before{content:"";display:block;width:68rpx;height:7rpx;background:var(--muted);opacity:.35;border-radius:8rpx;margin:-6rpx auto 26rpx}.theme-light .sheet{background:#f5f7fbe6}.sheet-closed{pointer-events:none}.reduce-motion .sheet{transform:none;transition:opacity 160ms ease}.reduce-motion .sheet-backdrop{transition:opacity 160ms ease}@media(prefers-reduced-motion:reduce){.sheet{transform:none!important;transition:opacity 160ms ease}.sheet-backdrop{transition:opacity 160ms ease}}
+
+.ui-flat .sheet::before { display:none; }
+.ui-flat .sheet { transition:transform 260ms cubic-bezier(.22,.78,.24,1); }
+.ui-flat .sheet.sheet-following { transition:none; }
+.ui-flat .sheet-handle {
+  margin:-22rpx -12rpx 6rpx;
+  height:46rpx;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  touch-action:none;
+}
+.ui-flat .sheet-handle>view { width:68rpx;height:7rpx;border-radius:10rpx;background:var(--muted);opacity:.45; }
+.ui-flat .sheet .button[disabled].state-success {background:var(--success-bg);color:var(--success);}
+.ui-flat.reduce-motion .sheet {transition:none;}
+@media(prefers-reduced-motion:reduce){.ui-flat .sheet {transition:none;}}
+
+.question-title { margin:22rpx 0; font-size:31rpx; font-weight:650; line-height:1.55; }
+.question-copy { margin:12rpx 0 20rpx; font-size:30rpx; line-height:1.65; white-space:pre-wrap; }
+.option { font-size:28rpx; line-height:1.55; }
